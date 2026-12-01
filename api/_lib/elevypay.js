@@ -22,7 +22,7 @@ export class ElevyPayError extends Error {
 function getConfig() {
   const baseUrl = (process.env.ELEVYPAY_BASE_URL || 'https://app.elevypay.com').trim().replace(/\/+$/, '');
   const storeId = (process.env.ELEVYPAY_STORE_ID || '237').trim();
-  const productHash = (process.env.ELEVYPAY_PRODUCT_HASH || 'pix_bd1480b63b00').trim();
+  const productHash = (process.env.ELEVYPAY_PRODUCT_HASH || 'prod_cfc04891f667f6ea').trim();
   const apiKey = (process.env.ELEVYPAY_API_KEY || '').trim();
 
   if (!apiKey) {
