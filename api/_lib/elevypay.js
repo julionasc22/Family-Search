@@ -22,6 +22,7 @@ export class ElevyPayError extends Error {
 function getConfig() {
   const baseUrl = (process.env.ELEVYPAY_BASE_URL || 'https://app.elevypay.com').trim().replace(/\/+$/, '');
   const storeId = (process.env.ELEVYPAY_STORE_ID || '237').trim();
+  const productHash = (process.env.ELEVYPAY_PRODUCT_HASH || 'prod_cfc04891f667f6ea').trim();
   const apiKey = (process.env.ELEVYPAY_API_KEY || '').trim();
 
   if (!apiKey) {
@@ -30,7 +31,7 @@ function getConfig() {
     });
   }
 
-  return { baseUrl, storeId, apiKey };
+  return { baseUrl, storeId, productHash, apiKey };
 }
 
 async function requestElevyPay(path, { method = 'GET', body } = {}) {
@@ -92,17 +93,26 @@ async function requestElevyPay(path, { method = 'GET', body } = {}) {
  * @param {string} params.description Descrição do pedido.
  * @param {string} params.postbackUrl URL pública para webhook.
  * @param {{ name: string, email: string, document: string, phone: string }} params.customer
+ * @param {string} [params.productHash] Hash/ID do produto na ElevyPay.
  */
-export async function createPixTransaction({ amount, description, postbackUrl, customer }) {
+export async function createPixTransaction({ amount, description, postbackUrl, customer, productHash }) {
   if (!Number.isInteger(amount) || amount <= 0) {
     throw new ElevyPayError('Valor da transação deve ser um inteiro positivo em centavos.', {
       statusCode: 400,
     });
   }
 
+  const resolvedProductHash = String(productHash ?? getConfig().productHash).trim();
+  if (!resolvedProductHash) {
+    throw new ElevyPayError('Identificador ELEVYPAY_PRODUCT_HASH não configurado no servidor.', {
+      statusCode: 500,
+    });
+  }
+
   const payload = {
     amount,
     payment_method: 'pix',
+    productHash: resolvedProductHash,
     description,
     postback_url: postbackUrl,
     customer: {
