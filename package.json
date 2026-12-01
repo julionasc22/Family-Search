@@ -1,0 +1,10 @@
+{
+  "name": "familysearch-elevypay-checkout",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Checkout Pix integrado com a API ElevyPay usando Vercel Serverless Functions.",
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}
